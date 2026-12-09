@@ -434,25 +434,6 @@
     .status-bar.visible { display: flex; }
     .status-bar.error { border-color: #ff4d4d; color: #ff9e9e; }
 
-    .refresh-error-btn {
-  display: none;
-  padding: 9px 16px;
-  border: 1px solid #55FF00;
-  border-radius: 10px;
-  background: transparent;
-  color: #55FF00;
-  font: 700 13px 'Cairo', sans-serif;
-  cursor: pointer;
-}
-
-.refresh-error-btn:hover {
-  background: rgba(85, 255, 0, 0.12);
-}
-
-.refresh-error-btn.visible {
-  display: inline-flex;
-}
-
     /* Playlist overview cards — structural treatment inspired by the supplied reference */
     .playlist-overview {
       display: none;
@@ -1349,12 +1330,9 @@
 
     <!-- Live Status Bar -->
     <div id="statusBox" class="status-bar" role="status" aria-live="polite">
-  <span id="statusText"></span>
-  <span id="statusMode" class="font-mono text-xs text-[#55FF00]"></span>
-  <button id="refreshErrorBtn" class="refresh-error-btn" type="button">
-    🔄 تحديث الصفحة
-  </button>
-</div>
+      <span id="statusText"></span>
+      <span id="statusMode" class="font-mono text-xs text-[#55FF00]"></span>
+    </div>
 
     <!-- Playlist overview: title, count, oldest and newest entries -->
     <section id="playlistOverview" class="playlist-overview" aria-live="polite">
@@ -1571,7 +1549,9 @@
       <div class="modal-block">
         <div class="modal-block-title" data-i18n="benefitsHeading">مزايا امتلاك مفتاح API خاص بك</div>
         <ul class="benefits-list">
-          <li data-i18n="ben1">استقلالية في الاستخدام وحصة API خاصة بك، مع أداء أكثر استقرارًا وتحكم كامل في استخدام مفتاحك بدلًا من مفتاح الخادم.</li>
+          <li data-i18n="ben1">حصة يومية مستقلة (10,000 وحدة يومياً) خاصة بك دون مشاركتها مع أي مستخدم آخر.</li>
+          <li data-i18n="ben2">سرعة واستقرار فائقان عند سحب القوائم الضخمة التي تتجاوز 500 فيديو.</li>
+          <li data-i18n="ben3">تحكم كامل: بمجرد حفظ مفتاحك يتوقف الاعتماد على مفتاح الخادم الافتراضي، وعند مسحه يعود العمل تلقائياً لمفتاح الخادم.</li>
         </ul>
       </div>
 
@@ -1607,6 +1587,230 @@
   </div>
 
   <script>
+    const I18N = {
+      ar: {
+        langBtn: "English",
+        tagline: "محرك ترتيب قوائم يوتيوب وتصدير Excel",
+        apiKeyBtn: "مفتاح API (اختياري)",
+        apiModalSubtitle: "لجلب قوائم يوتيوب الحقيقية بالكامل باستخدام مفتاحك الشخصي",
+        keyStorageNote: "يُحفظ المفتاح في متصفحك فقط، ويُستخدم مباشرة عند جلب القائمة.",
+        copyAll: "نسخ الكل",
+        modeServerPill: "الوضع الافتراضي نشط",
+        modePersonalPill: "مفتاحك الشخصي نشط",
+        heroBadge: "ALPHA CHRONOLOGY ENGINE",
+        heroTitle: 'رتّب قوائم يوتيوب <span>بدقة زمنية</span> وحمّلها Excel',
+        heroDesc: "أدخل رابط أي قائمة تشغيل — حتى القوائم الضخمة (+100 فيديو) — لترتيبها تصاعدياً أو تنازلياً مع فواصل واضحة بين كل فيديو والذي يليه وتصدير فوري لملف Excel (.xlsx).",
+        inputPlaceholder: "ضع رابط قائمة التشغيل هنا (مثال: https://www.youtube.com/playlist?list=...)",
+        pasteBtn: "لصق",
+        fetchBtn: "جلب وترتيب القائمة",
+        dirLabel: "اتجاه الترتيب",
+        fieldLabel: "معيار الترتيب",
+        byDuration: "مدة الفيديو",
+        durationLabel: "المدة:",
+        durationUnavailable: "تعذر جلب مدد الفيديوهات. للحصول على المدة الدقيقة، استخدم مفتاح API الشخصي.",
+        asc: "من الأقدم إلى الأحدث (تصاعدي)",
+        desc: "من الأحدث إلى الأقدم (تنازلي)",
+        byAdded: "تاريخ الإضافة للقائمة",
+        byPublished: "تاريخ نشر الفيديو",
+        totalLabel: "إجمالي الفيديوهات:",
+        overviewPlaylist: "اسم قائمة التشغيل",
+        overviewTotal: "إجمالي الفيديوهات",
+        overviewAvailable: "فيديو تم جلبه",
+        overviewOldest: "أقدم تاريخ إضافة",
+        overviewStart: "بداية التسلسل الزمني",
+        overviewNewest: "أحدث تاريخ إضافة",
+        overviewEnd: "آخر نقطة في القائمة",
+        overviewUnknownPlaylist: "قائمة تشغيل YouTube",
+        searchPlaceholder: "ابحث باسم الفيديو...",
+        exportExcel: "تحميل Excel (.xlsx)",
+        whyTitle: 'لماذا يتفوق <span>DEYB</span> على أي أداة ترتيب أخرى؟',
+        whyDesc: "مصمم بدقة ليمنحك تسلسلاً زمنياً واضحاً، فواصل مقروءة بين كل فيديو والذي يليه، وتصدير جدول منظم جاهز للدراسة أو الأرشفة أو العمل.",
+        f1Title: "دقة الترتيب الزمني",
+        f1Desc: "رتّب الفيديوهات من الأقدم إلى الأحدث أو العكس بحسب تاريخ إضافتها إلى القائمة أو تاريخ نشرها الأصلي في ثوانٍ.",
+        f2Title: "محرك القوائم الضخمة (+100 فيديو)",
+        f2Desc: "يتتبع جميع صفحات القائمة تلقائياً دون توقف ليجمع مئات الفيديوهات دفعة واحدة ويرتبها بدقة كاملة.",
+        f3Title: "شيت Excel نظيف وجاهز",
+        f3Desc: "صدّر القائمة المرتبة بضغطة زر إلى ملف Excel (.xlsx) منسق الأعمدة يشمل الترتيب والاسم والرابط والقناة والتاريخ.",
+        f4Title: "مرونة كاملة في المفاتيح",
+        f4Desc: "يعمل مباشرة عبر المفتاح الافتراضي أو بمفتاحك الشخصي فور حفظه، ويعود للمفتاح الافتراضي تلقائياً بمجرد مسح مفتاحك.",
+        w1Title: "الصق رابط القائمة",
+        w1Desc: "أدخل رابط قائمة تشغيل يوتيوب أو معرفها في خانة الإدخال بالأعلى.",
+        w2Title: "اختر اتجاه الترتيب",
+        w2Desc: "حدّد الترتيب من الأقدم للأحدث أو العكس حسب تاريخ الإضافة أو النشر.",
+        w3Title: "تصفّح وحمّل Excel",
+        w3Desc: "راجع القائمة المفصولة بوضوح بين كل فيديو والآخر وحمّلها كملف Excel.",
+        bannerTitle: 'سرعة ودقة في الظلام مع <span>DEYB</span>',
+        bannerDesc: "سواء كنت تتابع دورة تعليمية طويلة، سلسلة شروحات، أو أرشيف محاضرات، يضع DEYB كل فيديو في موقعه الصحيح لتبدأ من نقطة البداية الحقيقية.",
+        bannerCta: "ابدأ ترتيب قائمة الآن",
+        footerNote: "محرك DEYB لترتيب قوائم يوتيوب وتصدير ملفات Excel",
+        modalTitle: 'إعداد مفتاح <span>YouTube Data API v3</span>',
+        stepsHeading: "طريقة الحصول على المفتاح",
+        gcloudLinkText: "فتح Google Cloud Console مباشرة ↗",
+        step1: "افتح Google Cloud Console ثم اختر Select a project واضغط New Project.",
+        step2: "من القائمة الجانبية اختر APIs & Services ثم Library.",
+        step3: "اختر YouTube Data API v3 واضغط Enable.",
+        step4: "من القائمة الجانبية اختر Credentials.",
+        step5: "اضغط + Create Credentials ثم اختر API key.",
+        step6: "انسخ المفتاح والصقه بالأسفل ثم اضغط حفظ المفتاح.",
+        benefitsHeading: "مزايا امتلاك مفتاح API خاص بك",
+        ben1: "حصة يومية مستقلة (10,000 وحدة يومياً) خاصة بك دون مشاركتها مع أي مستخدم آخر.",
+        ben2: "سرعة واستقرار فائقان عند سحب القوائم الضخمة التي تتجاوز 500 فيديو.",
+        ben3: "تحكم كامل: بمجرد حفظ مفتاحك يتوقف الاعتماد على مفتاح الخادم الافتراضي، وعند مسحه يعود العمل تلقائياً لمفتاح الخادم.",
+        keyInputLabel: "اكتب أو الصق مفتاح API الخاص بك هنا:",
+        keyInputPlaceholder: "AIzaSy...",
+        showKey: "إظهار",
+        hideKey: "إخفاء",
+        pasteKeyBtn: "لصق",
+        clearKeyBtn: "مسح المفتاح",
+        saveKeyBtn: "حفظ المفتاح",
+        keySavedMsg: "تم حفظ مفتاحك الشخصي؛ تم إيقاف الاعتماد على مفتاح الخادم وتفعيل مفتاحك.",
+        keyClearedMsg: "تم مسح مفتاحك الشخصي. سيُستخدم المفتاح الافتراضي إذا كانت محاولاتك المجانية لم تنتهِ.",
+        freeLimitReached: "استخدمت القوائم المجانية الثلاث. أضف مفتاح YouTube API الخاص بك للمتابعة.",
+        keyEmptyMsg: "يرجى إدخال المفتاح أولاً قبل الضغط على حفظ، أو اضغط مسح المفتاح للعودة إلى المفتاح الافتراضي.",
+        modePersonal: "المصدر: مفتاحك الشخصي",
+        modeDefault: "المصدر: مفتاح الخادم الافتراضي",
+        loading: "جاري سحب جميع صفحات القائمة وترتيبها...",
+        loaded: (n) => `تم جلب ${n} فيديو بنجاح وترتيبهم.`,
+        invalidUrl: "يرجى إدخال رابط أو معرف قائمة تشغيل صحيح من يوتيوب.",
+        fetchFailed: "تعذر جلب القائمة. تأكد من صحة الرابط أو صلاحية مفتاح API.",
+        copy: "نسخ الرابط",
+        copied: "تم النسخ",
+        addedLabel: "أُضيف في:",
+        publishedLabel: "نُشر:",
+        separator: (from, to) => `#${from} ──▼── #${to}`,
+        sheetCols: {
+          order: "الترتيب",
+          title: "اسم الفيديو",
+          url: "الرابط",
+          channel: "القناة",
+          date: "التاريخ",
+          duration: "مدة الفيديو"
+        },
+        fileName: "DEYB_Playlist_Sorted.xlsx"
+      },
+      en: {
+        langBtn: "العربية",
+        tagline: "YouTube Playlist Chronology & Excel Engine",
+        apiKeyBtn: "API Key (Optional)",
+        apiModalSubtitle: "Fetch complete YouTube playlists using your personal API key",
+        keyStorageNote: "Your key is saved in this browser and used when fetching playlists.",
+        copyAll: "Copy All",
+        modeServerPill: "Default Key Active",
+        modePersonalPill: "Personal Key Active",
+        heroBadge: "ALPHA CHRONOLOGY ENGINE",
+        heroTitle: 'Sort YouTube Playlists <span>Chronologically</span> & Export Excel',
+        heroDesc: "Paste any playlist link — including massive 100+ video playlists — to sort ascending or descending with crisp separators between every video and instant Excel (.xlsx) export.",
+        inputPlaceholder: "Paste YouTube playlist URL here (e.g., https://www.youtube.com/playlist?list=...)",
+        pasteBtn: "Paste",
+        fetchBtn: "Fetch & Sort Playlist",
+        dirLabel: "Sort Direction",
+        fieldLabel: "Sort By",
+        byDuration: "Video Duration",
+        durationLabel: "Duration:",
+        durationUnavailable: "Video durations could not be retrieved. Use your personal API key to fetch exact durations.",
+        asc: "Oldest to newest (Ascending)",
+        desc: "Newest to oldest (Descending)",
+        byAdded: "Date Added to Playlist",
+        byPublished: "Video Publish Date",
+        totalLabel: "Total Videos:",
+        overviewPlaylist: "Playlist title",
+        overviewTotal: "Total videos",
+        overviewAvailable: "videos fetched",
+        overviewOldest: "Oldest added date",
+        overviewStart: "Start of chronology",
+        overviewNewest: "Newest added date",
+        overviewEnd: "Latest point in the playlist",
+        overviewUnknownPlaylist: "YouTube playlist",
+        searchPlaceholder: "Filter by video title...",
+        exportExcel: "Download Excel (.xlsx)",
+        whyTitle: 'Why <span>DEYB</span> Outperforms Every Other Sorter',
+        whyDesc: "Engineered for clean chronological clarity, unmistakable dividers between every video, and structured Excel exports ready for study, archive, or production.",
+        f1Title: "Chronological Precision",
+        f1Desc: "Order videos oldest-to-newest or newest-to-oldest by playlist addition date or original publish date in seconds.",
+        f2Title: "Massive Playlist Engine (100+)",
+        f2Desc: "Automatically traverses every playlist page without stalling to gather and sort hundreds of videos at once.",
+        f3Title: "Instant Clean Excel Sheets",
+        f3Desc: "Export the sorted playlist with rank, title, URL, channel, and date into a formatted Excel (.xlsx) spreadsheet.",
+        f4Title: "Zero-Friction Dual-Key Mode",
+        f4Desc: "Includes 3 free playlist fetches with the site key, then uses your personal key once saved.",
+        w1Title: "Paste Playlist Link",
+        w1Desc: "Drop any YouTube playlist URL or ID into the command input above.",
+        w2Title: "Choose Sort Direction",
+        w2Desc: "Select oldest-to-newest or newest-to-oldest by date added or publish date.",
+        w3Title: "Inspect & Export Excel",
+        w3Desc: "Browse clearly separated video cards and download the complete Excel sheet.",
+        bannerTitle: 'Nocturnal Speed & Precision with <span>DEYB</span>',
+        bannerDesc: "Whether tracking a long course, coding series, or lecture archive, DEYB locks every entry into order so you start right where you should.",
+        bannerCta: "Sort a Playlist Now",
+        footerNote: "DEYB YouTube Playlist Chronology & Excel Export Engine",
+        modalTitle: 'Configure <span>YouTube Data API v3</span> Key',
+        stepsHeading: "How to Get Your API Key",
+        gcloudLinkText: "Open Google Cloud Console Directly ↗",
+        step1: "Open Google Cloud Console, click Select a project, then New Project.",
+        step2: "Open APIs & Services > Library from the sidebar.",
+        step3: "Select YouTube Data API v3 and click Enable.",
+        step4: "Open Credentials from the sidebar.",
+        step5: "Click + Create Credentials and choose API key.",
+        step6: "Copy the key, paste it below, and click Save Key.",
+        benefitsHeading: "Benefits of Using Your Own API Key",
+        ben1: "Dedicated 10,000 daily quota units exclusively for your requests.",
+        ben2: "Fast, uninterrupted pagination across massive 500+ video playlists.",
+        ben3: "Try 3 playlists for free with the site's key. After that, add your own key; saving it completely stops use of the site's key.",
+        keyInputLabel: "Type or paste your personal API key here:",
+        keyInputPlaceholder: "AIzaSy...",
+        showKey: "Show",
+        hideKey: "Hide",
+        pasteKeyBtn: "Paste",
+        clearKeyBtn: "Clear Key",
+        saveKeyBtn: "Save Key",
+        keySavedMsg: "Personal API key saved; default server key paused and personal key active.",
+        keyClearedMsg: "Personal key cleared. The default key will work only if your free attempts remain.",
+        freeLimitReached: "Your 3 free playlists have been used. Add your own YouTube API key to continue.",
+        keyEmptyMsg: "Enter a key before saving, or click Clear Key to use the default server key.",
+        modePersonal: "Source: Personal Key",
+        modeDefault: "Source: Default Server Key",
+        loading: "Fetching all playlist pages and sorting...",
+        loaded: (n) => `Fetched and sorted ${n} videos successfully.`,
+        invalidUrl: "Please enter a valid YouTube playlist URL or ID.",
+        fetchFailed: "Could not fetch playlist. Verify the URL or API key.",
+        copy: "Copy Link",
+        copied: "Copied",
+        addedLabel: "Added to playlist:",
+        publishedLabel: "Published:",
+        separator: (from, to) => `#${from} ──▼── #${to}`,
+        sheetCols: {
+          order: "Rank",
+          title: "Video Title",
+          url: "Video Link",
+          channel: "Channel",
+          date: "Date",
+          duration: "Duration"
+        },
+        fileName: "DEYB_Playlist_Sorted.xlsx"
+      }
+    };
+
+    const FREE_PLAYLIST_LIMIT = 3;
+    const PERSONAL_KEY_STORAGE = "deyb_personal_api_key";
+    const FREE_COUNT_STORAGE = "deyb_free_playlists_used";
+
+    function readStoredValue(key, fallback = "") {
+      try {
+        const value = localStorage.getItem(key);
+        return value === null ? fallback : value;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function writeStoredValue(key, value) {
+      try {
+        localStorage.setItem(key, String(value));
+      } catch (error) {
+        // The site remains usable if browser storage is unavailable.
+      }
+    }
+
     const state = {
       lang: "ar",
       dir: "asc",
@@ -1682,7 +1886,6 @@
       writeStoredValue(PERSONAL_KEY_STORAGE, val);
       updateKeyModeUI();
       $("keyFeedback").textContent = t("keySavedMsg");
-      closeApiModal();
     }
 
     function handleClearKey() {
@@ -1857,16 +2060,13 @@
       };
     }
 
-function setStatus(msg, isError = false, modeLabel = "") {
-  const box = $("statusBox");
-  $("statusText").textContent = msg;
-  $("statusMode").textContent = modeLabel;
-
-  $("refreshErrorBtn").classList.remove("visible");
-
-  box.classList.add("visible");
-  box.classList.toggle("error", isError);
-}
+    function setStatus(msg, isError = false, modeLabel = "") {
+      const box = $("statusBox");
+      $("statusText").textContent = msg;
+      $("statusMode").textContent = modeLabel;
+      box.classList.add("visible");
+      box.classList.toggle("error", isError);
+    }
 
     async function handleFetch() {
       const rawInput = ($("playlistInput").value || "").trim();
@@ -1912,22 +2112,8 @@ function setStatus(msg, isError = false, modeLabel = "") {
         setStatus(t("loaded", items.length) + (state.field === "duration" && !hasDurations ? ` ${t("durationUnavailable")}` : ""), false, activeModeLabel);
         renderList();
       } catch (err) {
-  const errorMessage = err.message || "";
-
-  if (/YouTube is temporarily refusing automated requests from this server/i.test(errorMessage)) {
-    setStatus(
-      state.lang === "ar"
-        ? "تعذّر تحميل الفيديو مؤقتًا لأن YouTube يرفض الطلبات حاليًا. من فضلك حدّث الصفحة وحاول مرة أخرى بعد قليل."
-        : "Unable to load videos temporarily because YouTube is refusing requests. Please refresh the page and try again shortly.",
-      true,
-      activeModeLabel
-    );
-
-    $("refreshErrorBtn").classList.add("visible");
-  } else {
-    setStatus(`${t("fetchFailed")} (${errorMessage})`, true, activeModeLabel);
-  }
-} finally {
+        setStatus(`${t("fetchFailed")} (${err.message || ""})`, true, activeModeLabel);
+      } finally {
         $("fetchBtn").disabled = false;
       }
     }
@@ -2298,9 +2484,6 @@ function setStatus(msg, isError = false, modeLabel = "") {
       }
     });
     $("fetchBtn").addEventListener("click", handleFetch);
-    $("refreshErrorBtn").addEventListener("click", () => {
-  window.location.reload();
-});
     $("playlistInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") handleFetch();
     });
